@@ -33,6 +33,7 @@ class S3SynchronizerTestCase(unittest.IsolatedAsyncioTestCase):
     def setUp(self) -> None:
         self.mock_aws = mock_aws()
         self.mock_aws.start()
+        boto3.client("s3").create_bucket(Bucket="test")
 
     def tearDown(self) -> None:
         self.mock_aws.stop()
