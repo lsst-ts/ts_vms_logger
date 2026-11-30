@@ -1,0 +1,1 @@
+Fix typo in --config-file argument that crashed vmslogger on startup, and remove create_bucket call before each S3 upload.
