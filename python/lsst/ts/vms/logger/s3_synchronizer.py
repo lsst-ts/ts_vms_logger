@@ -93,7 +93,6 @@ class S3Synchronizer:
         Instantiates its own boto3 client for thread safety.
         """
         s3_client = self._session.client("s3")
-        s3_client.create_bucket(Bucket=self._bucket_name)
 
         local_md5 = calculate_md5(local_path)
         needs_upload = False
