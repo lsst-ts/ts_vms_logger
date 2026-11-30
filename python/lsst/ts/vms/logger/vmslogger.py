@@ -103,7 +103,7 @@ parser.add_argument(
     help="quit after recording single file (with -s records)",
 )
 parser.add_argument(
-    "--config-file", actio="store", dest="config_file", type=str, default=None, help="Configuration file"
+    "--config-file", action="store", dest="config_file", type=str, default=None, help="Configuration file"
 )
 parser.add_argument(
     "--template",
