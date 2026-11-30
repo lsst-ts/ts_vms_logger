@@ -8,6 +8,15 @@ Version History
 
 .. towncrier release notes start
 
+v0.1.2 (2026-11-30)
+===================
+
+Bug Fixes
+---------
+
+- Fix typo in --config-file argument that crashed vmslogger on startup, and remove create_bucket call before each S3 upload. (`SSW-3179 <https://rubinobs.atlassian.net//browse/SSW-3179>`_)
+
+
 v0.1.1 (2026-11-24)
 ===================
 
