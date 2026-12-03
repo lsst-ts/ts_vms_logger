@@ -162,6 +162,12 @@ parser.add_argument(
     type=parse_duration,
     help="rotate at give offset from rotate interval (--rotate argument)",
 )
+parser.add_argument(
+    "--sync-only",
+    action="store_true",
+    dest="sync_only",
+    help="only synchronize files to S3, and quit",
+)
 
 
 async def main(args: typing.Any, configuration: Configuration | None, pipe: typing.Any = None) -> None:
@@ -239,6 +245,10 @@ async def main(args: typing.Any, configuration: Configuration | None, pipe: typi
         if not args.h5py:
             raise RuntimeError("--rotate option works only with HDF5 files")
 
+    # only synchronize - do not listen to devices
+    if args.sync_only:
+        args.devices = []
+
     for d in args.devices:
         logger.info(f"Collecting {d} - template {args.template}")
 
@@ -276,6 +286,22 @@ async def main(args: typing.Any, configuration: Configuration | None, pipe: typi
     if pipe is not None:
         os.write(pipe, b"OK\n")
         os.close(pipe)
+
+    if args.sync_only:
+        if configuration is None:
+            logging.error("Configuration file is needed to synchronize files.")
+            return
+        synchronizer = S3Synchronizer(
+            args.workdir,
+            configuration.s3.bucket_name,
+            configuration.s3.prefix,
+            args.rotate
+            if configuration.s3.time_window == ""
+            else parse_duration(configuration.s3.time_window).to_value("sec"),
+            configuration.s3.profile,
+        )
+        await synchronizer.sync_directory(configuration.s3.delete)
+
     try:
         await asyncio.gather(*tasks)
         logger.info("Done")
