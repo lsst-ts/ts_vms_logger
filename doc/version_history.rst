@@ -8,6 +8,21 @@ Version History
 
 .. towncrier release notes start
 
+v0.1.3 (2026-12-09)
+===================
+
+New Features
+------------
+
+- Add --sync-only command line argument. (`SSW-3295 <https://rubinobs.atlassian.net//browse/SSW-3295>`_)
+
+
+Bug Fixes
+---------
+
+- Drop %S from name template. (`SSW-3315 <https://rubinobs.atlassian.net//browse/SSW-3315>`_)
+
+
 v0.1.2 (2026-11-30)
 ===================
 
