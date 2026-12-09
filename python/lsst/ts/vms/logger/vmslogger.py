@@ -56,7 +56,7 @@ parser = argparse.ArgumentParser(
 parser.add_argument(
     "devices",
     type=str,
-    nargs="+",
+    nargs="*",
     help="name or index of CSC",
     choices=VMS_DEVICES,
 )
@@ -161,6 +161,12 @@ parser.add_argument(
     default=0,
     type=parse_duration,
     help="rotate at give offset from rotate interval (--rotate argument)",
+)
+parser.add_argument(
+    "--sync-only",
+    action="store_true",
+    dest="sync_only",
+    help="only synchronize files to S3, and quit",
 )
 
 
@@ -276,6 +282,22 @@ async def main(args: typing.Any, configuration: Configuration | None, pipe: typi
     if pipe is not None:
         os.write(pipe, b"OK\n")
         os.close(pipe)
+
+    if args.sync_only:
+        if configuration is None:
+            logging.error("Configuration file is needed to synchronize files.")
+            return
+        synchronizer = S3Synchronizer(
+            args.workdir,
+            configuration.s3.bucket_name,
+            configuration.s3.prefix,
+            args.rotate
+            if configuration.s3.time_window == ""
+            else parse_duration(configuration.s3.time_window).to_value("sec"),
+            configuration.s3.profile,
+        )
+        await synchronizer.sync_directory(configuration.s3.delete)
+
     try:
         await asyncio.gather(*tasks)
         logger.info("Done")
@@ -293,6 +315,18 @@ def run() -> None:
         configuration = load_configuration(args.config_file)
     else:
         configuration = None
+
+    # only synchronize - do not listen to devices
+    if args.sync_only:
+        if len(args.devices):
+            logging.warning("Devices names shall not be specified for --sync-only")
+            args.devices = []
+    else:
+        if len(args.devices) == 0:
+            msg = "At least one device must be specified (when running without --sync-only)"
+            logging.error(msg)
+            print(msg, "Exiting.")
+            return
 
     if sys.platform == "linux" and args.daemon:
         r_pipe, w_pipe = os.pipe2(os.O_NONBLOCK)  # type: ignore
