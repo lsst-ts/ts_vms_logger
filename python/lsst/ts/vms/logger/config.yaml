@@ -1,7 +1,7 @@
 logger:
   - workdir: /lsst/data
   - h5py: true
-  - template: "${name}/%Y/%m/%d/VMS-${name}-%Y-%m_%dT%H:%M:%S.hdf"
+  - template: "${name}/%Y/%m/%d/VMS-${name}-%Y-%m_%dT%H:%M.hdf"
   - rotate: "1D"
 
 s3:

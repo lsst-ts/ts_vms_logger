@@ -1,0 +1,1 @@
+Drop %S from name template.
