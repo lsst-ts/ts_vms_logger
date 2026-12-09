@@ -245,6 +245,10 @@ async def main(args: typing.Any, configuration: Configuration | None, pipe: typi
         if not args.h5py:
             raise RuntimeError("--rotate option works only with HDF5 files")
 
+    # only synchronize - do not listen to devices
+    if args.sync_only:
+        args.devices = []
+
     for d in args.devices:
         logger.info(f"Collecting {d} - template {args.template}")
 

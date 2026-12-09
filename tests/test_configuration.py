@@ -31,7 +31,7 @@ class ConfigurationTestCase(unittest.TestCase):
 
         assert configuration.logger.workdir == "/lsst/data"
         assert configuration.logger.h5py
-        assert configuration.logger.template == "${name}/%Y/%m/%d/VMS-${name}-%Y-%m_%dT%H:%M:%S.hdf"
+        assert configuration.logger.template == "${name}/%Y/%m/%d/VMS-${name}-%Y-%m_%dT%H:%M.hdf"
         assert configuration.logger.rotate == "1D"
 
         assert configuration.s3.endpoint == "https://s3.example.com"
