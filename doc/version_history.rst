@@ -8,6 +8,15 @@ Version History
 
 .. towncrier release notes start
 
+v0.1.4 (2026-12-11)
+===================
+
+Bug Fixes
+---------
+
+- Delete empty data directories. (`SSW-3322 <https://rubinobs.atlassian.net//browse/SSW-3322>`_)
+
+
 v0.1.3 (2026-12-09)
 ===================
 
