@@ -19,6 +19,8 @@
 # You should have received a copy of the GNU General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+import os
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -49,6 +51,23 @@ class S3SynchronizerTestCase(unittest.IsolatedAsyncioTestCase):
         response = conn.head_object(Bucket="test", Key="testing/" + this_script.name)
 
         assert response["ETag"] == f'"{calculate_md5(this_script)}"'
+
+    def test_prune_directories(self) -> None:
+        base_dir = tempfile.mkdtemp()
+        dirs = [Path(base_dir, "2026", f"{f:02d}") for f in range(10)]
+
+        for d in dirs:
+            os.makedirs(d)
+            Path(d, "test").touch()
+
+        synchronizer = S3Synchronizer(base_dir, "test", "testing", 0)
+        synchronizer.prune_directories()
+
+        for d in dirs:
+            os.remove(Path(d, "test"))
+
+        synchronizer.prune_directories()
+        os.rmdir(base_dir)
 
 
 if __name__ == "__main__":

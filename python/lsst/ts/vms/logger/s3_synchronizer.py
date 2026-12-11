@@ -87,6 +87,18 @@ class S3Synchronizer:
 
         self._session = boto3.Session(profile_name=profile_name or None)
 
+    def prune_directories(self) -> None:
+        """
+        Remove all empty directories in base directory.
+        """
+        for current_dir, subdirs, files in os.walk(self._base_dir, topdown=False):
+            if current_dir == self._base_dir:
+                continue
+
+            if not os.listdir(current_dir):
+                os.rmdir(current_dir)
+                logging.info("Removed empty directory %s", current_dir)
+
     def check_and_sync_file(self, local_path: Path, s3_key: str, delete_after_sync: bool) -> None:
         """
         Synchronous worker function that handles the heavy lifting.
@@ -117,7 +129,6 @@ class S3Synchronizer:
                 s3_client.upload_file(local_path, self._bucket_name, s3_key)
                 if delete_after_sync:
                     os.remove(local_path)
-                    logging.debug(f"Deleted {local_path}")
             except Exception as e:
                 logging.error(f"Upload failed for {local_path}: {e}")
         else:
@@ -177,3 +188,6 @@ class S3Synchronizer:
             logging.info(f"Successfully processed {len(tasks)} files.")
         else:
             logging.info("No files found matching the time window criteria.")
+
+        if delete_after_sync:
+            self.prune_directories()
